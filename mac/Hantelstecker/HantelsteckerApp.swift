@@ -23,6 +23,16 @@ struct HantelsteckerApp: App {
     }
 }
 
+private func sideSummaryText(res: PlateResult, collar: Double) -> String {
+    if res.perSide.isEmpty && collar == 0 { return "Keine Scheiben pro Seite nötig." }
+    var s = "Pro Seite: " + res.perSide.reversed().map { "\($0.count) × \(formatKg($0.w)) kg" }.joined(separator: " + ")
+    s += "  ·  Scheiben \(formatKg(res.achievedPerSide)) kg"
+    if collar > 0 {
+        s += " + Klemme \(formatKg(collar)) kg = \(formatKg(res.achievedPerSide + collar)) kg"
+    }
+    return s
+}
+
 struct ContentView: View {
     @State private var totalText = "100"
     @State private var barID = "men"
@@ -166,15 +176,13 @@ struct ContentView: View {
                              : "\(formatKg(res.achievedTotal)) kg erreicht")
                             .font(.system(size: 34, weight: .heavy))
 
-                        Text(res.perSide.isEmpty
-                             ? "Keine Scheiben pro Seite nötig."
-                             : "Pro Seite: \(res.perSide.reversed().map { "\($0.count) × \(formatKg($0.w)) kg" }.joined(separator: " + "))  ·  Beladung \(formatKg(res.achievedPerSide)) kg")
+                        Text(sideSummaryText(res: res, collar: collar))
                             .foregroundColor(.secondary)
 
                         BarView(plateWeights: res.perSide.flatMap { Array(repeating: $0.w, count: $0.count) },
                                 totalLabel: formatKg(res.achievedTotal),
                                 collarWeight: collar,
-                                perSideLabel: res.perSide.isEmpty ? "" : "\(formatKg(res.achievedPerSide)) kg")
+                                perSideLabel: (res.perSide.isEmpty && collar == 0) ? "" : formatKg(res.achievedPerSide + collar))
                             .frame(maxWidth: .infinity)
 
                         HStack(spacing: 10) {

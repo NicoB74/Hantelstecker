@@ -297,7 +297,7 @@
       drawCollar(xStartR + platesWidth + collarGap);
     }
     if (side.length || collar > 0) {
-      const sideTotal = `${formatKg(res.achievedPerSide)} kg`;
+      const sideTotal = `${formatKg(round2(res.achievedPerSide + collar))} kg`;
       text(xStartL - innerGap - platesWidth / 2, 26, sideTotal, 12, '#e8edf2', 'middle', '700');
       text(xStartR + innerGap + platesWidth / 2, 26, sideTotal, 12, '#e8edf2', 'middle', '700');
     }
@@ -319,8 +319,9 @@
       ? `${formatKg(res.achievedTotal)} <small>kg</small>`
       : `${formatKg(res.achievedTotal)} <small>kg erreicht</small>`;
 
-    $('perSideOut').textContent = res.perSide.length
-      ? `Pro Seite: ${fmtList(res.perSide)}  ·  Beladung ${formatKg(res.achievedPerSide)} kg`
+    const sideSum = round2(res.achievedPerSide + collar);
+    $('perSideOut').textContent = (res.perSide.length || collar > 0)
+      ? `Pro Seite: ${fmtList(res.perSide)}  ·  Scheiben ${formatKg(res.achievedPerSide)} kg${collar > 0 ? ` + Klemme ${formatKg(collar)} kg = ${formatKg(sideSum)} kg` : ''}`
       : 'Keine Scheiben pro Seite nötig.';
 
     const msgs = $('messages');
