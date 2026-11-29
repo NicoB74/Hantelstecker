@@ -8,7 +8,7 @@ Berechnung und Darstellung der Scheibenaufteilung für das olympische Gewichtheb
 
 - **Zielgewicht** eingeben → die App berechnet die Hantelscheiben pro Seite
 - **Hantelstange** wählbar: Herren (20 kg), Damen (15 kg), Jugend (10 kg), Technikstange (5 kg) oder eigenes Gewicht
-- **Hantelklemmen** (2 × 2,5 kg) optional berücksichtigen
+- **Hantelklemmen** fest in Berechnung und Grafik berücksichtigt (Gewicht pro Stück einstellbar, Standard 2,5 kg; 0 = keine)
 - **Scheibeninventar** pro Seite frei einstellbar (wird im Browser gespeichert), damit nur Scheiben vorgeschlagen werden, die auch vorhanden sind
 - Visuelle Darstellung der beladenen Hantel in IWF-Farben (25 rot, 20 blau, 15 gelb, 10 grün, 5 weiß, 2,5 rot, 1,25 blau, 0,5 gelb)
 - Bei nicht exakt erreichbaren Gewichten wird das nächstbeste erreichbare Gewicht vorgeschlagen

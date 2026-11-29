@@ -129,9 +129,11 @@
     <details open>
       <summary>Verfügbarer Scheibensatz (Anzahl pro Seite)</summary>
       <div class="inv-grid" id="inventory"></div>
-      <div class="toggle">
-        <input type="checkbox" id="collars">
-        <label for="collars" style="text-transform:none;letter-spacing:0">Hantelklemmen berücksichtigen (2 × 2,5 kg)</label>
+      <div class="toggle" style="gap:16px">
+        <div class="field">
+          <label for="collarWeight">Klemme pro Stück (kg, 0 = keine)</label>
+          <input type="number" id="collarWeight" value="2.5" min="0" max="10" step="0.25">
+        </div>
       </div>
     </details>
   </section>
@@ -203,15 +205,18 @@
     return Math.max(14, Math.min(64, 16 + w * 1.9));
   }
 
-  function drawBar(res) {
+  function drawBar(res, collar) {
     const area = $('barArea');
     area.innerHTML = '';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const barH = 22, midY = 90;
     const side = res.perSide.flatMap((s) => Array(s.count).fill(s.w));
-    const innerGap = 12, plateGap = 3;
-    const sideWidth = side.reduce((a, w) => a + plateWidth(w) + plateGap, innerGap) + 26;
-    const width = sideWidth * 2 + 340;
+    const innerGap = 14, plateGap = 3, collarW = 18, collarGap = 5, barHalf = 130;
+    const platesWidth = side.length
+      ? side.reduce((a, w) => a + plateWidth(w) + plateGap, -plateGap)
+      : 0;
+    const sideWidth = innerGap + platesWidth + (collar > 0 ? collarGap + collarW : 0);
+    const width = 2 * (barHalf + sideWidth + 50);
     svg.setAttribute('viewBox', `0 0 ${width} 180`);
     svg.setAttribute('width', Math.min(width, 840));
     svg.setAttribute('height', '180');
@@ -234,35 +239,43 @@
       svg.appendChild(t);
     };
 
-    const sleeveL = 40, sleeveR = width - 40;
-    rect(sleeveL, midY - barH / 2, sleeveR - sleeveL, barH, '#8d99a6', 6);
-    rect(sleeveL + sideWidth - 20, midY - 15, 14, 30, '#5c6773', 4);
-    rect(sleeveR - sideWidth + 6, midY - 15, 14, 30, '#5c6773', 4);
+    rect(30, midY - barH / 2, width - 60, barH, '#8d99a6', 6);
     text(width / 2, midY + 5, `${formatKg(res.achievedTotal)} kg`, 18, '#e8edf2', 'middle', '700');
 
-    const drawSide = (plates, dir) => {
-      const startX = dir === 'left' ? sleeveL + sideWidth - 20 : sleeveR - sideWidth + 20;
-      let offset = innerGap;
-      [...plates].sort((a, b) => b.w - a.w).forEach((w) => {
-        const p = PLATES.find((x) => x.w === w);
-        const pw = plateWidth(w);
-        const x = dir === 'left' ? startX - offset - pw : startX + offset;
-        const ph = 60 + (pw - 14) * 1.1;
-        rect(x, midY - ph / 2, pw, ph, p.color, 4);
-        if (pw >= 22) {
-          text(x + pw / 2, midY - ph / 2 - 5, formatKg(w), 10, p.text);
-        }
-        offset += pw + plateGap;
-      });
+    const drawCollar = (x) => {
+      const c = rect(x, midY - 17, collarW, 34, '#3d4652', 3);
+      rect(x + 3, midY - 10, collarW - 6, 20, '#67727e', 2);
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      t.textContent = `Hantelklemme: ${formatKg(collar)} kg`;
+      c.appendChild(t);
+      text(x + collarW / 2, midY - 24, formatKg(collar), 9, '#9aa7b4');
     };
-    drawSide(side, 'left');
-    drawSide(side, 'right');
+
+    const xStartL = width / 2 - barHalf - innerGap;
+    const xStartR = width / 2 + barHalf + innerGap;
+    let offset = 0;
+    [...side].sort((a, b) => b - a).forEach((w) => {
+      const p = PLATES.find((x) => x.w === w);
+      const pw = plateWidth(w);
+      const ph = 60 + (pw - 14) * 1.1;
+      rect(xStartL - offset - pw, midY - ph / 2, pw, ph, p.color, 4);
+      rect(xStartR + offset, midY - ph / 2, pw, ph, p.color, 4);
+      if (pw >= 22) {
+        text(xStartL - offset - pw / 2, midY - ph / 2 - 5, formatKg(w), 10, p.text);
+        text(xStartR + offset + pw / 2, midY - ph / 2 - 5, formatKg(w), 10, p.text);
+      }
+      offset += pw + plateGap;
+    });
+    if (collar > 0) {
+      drawCollar(xStartL - platesWidth - collarGap - collarW);
+      drawCollar(xStartR + platesWidth + collarGap);
+    }
     area.appendChild(svg);
   }
 
   function render() {
     const total = Number($('total').value);
-    const collar = $('collars').checked ? 2.5 : 0;
+    const collar = Math.max(0, Number($('collarWeight').value) || 0);
     const res = calculatePlates(total, currentBarWeight(), collar, store.inv);
 
     const verdict = $('verdict');
@@ -296,10 +309,20 @@
       }
     }
 
-    drawBar(res);
+    drawBar(res, collar);
 
     const list = $('plateList');
     list.innerHTML = '';
+    if (collar > 0) {
+      const tag = document.createElement('span');
+      tag.className = 'plate-tag';
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = '#5c6773';
+      tag.appendChild(dot);
+      tag.appendChild(document.createTextNode(`Klemmen: 2 × ${formatKg(collar)} kg`));
+      list.appendChild(tag);
+    }
     [...res.perSide].reverse().forEach((s) => {
       const p = PLATES.find((x) => x.w === s.w);
       const tag = document.createElement('span');
@@ -326,7 +349,7 @@
   $('total').addEventListener('input', render);
   barSelect.addEventListener('change', () => { $('barCustom').disabled = barSelect.value !== 'custom'; render(); });
   $('barCustom').addEventListener('input', render);
-  $('collars').addEventListener('change', render);
+  $('collarWeight').addEventListener('input', render);
 
   buildInventory();
   render();

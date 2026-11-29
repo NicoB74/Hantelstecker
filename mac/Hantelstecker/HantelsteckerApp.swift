@@ -27,7 +27,7 @@ struct ContentView: View {
     @State private var totalText = "100"
     @State private var barID = "men"
     @State private var customBarText = "20"
-    @State private var collars = false
+    @State private var collarText = "2,5"
     @State private var inventory: [Double: Int] = ContentView.loadInventory()
 
     static func loadInventory() -> [Double: Int] {
@@ -73,7 +73,7 @@ struct ContentView: View {
 
     var body: some View {
         let total = parseKg(totalText)
-        let collar: Double = collars ? 2.5 : 0
+        let collar = max(0, parseKg(collarText))
         let res = calculatePlates(total: total, barWeight: barWeight(), collarWeight: collar, inventory: inventory)
 
         ScrollView {
@@ -106,6 +106,12 @@ struct ContentView: View {
                                     .disabled(barID != "custom")
                                     .frame(width: 90)
                             }
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Klemme pro Stück (kg)").font(.caption).foregroundColor(.secondary)
+                                TextField("Klemme", text: $collarText)
+                                    .textFieldStyle(.roundedBorder)
+                                    .frame(width: 90)
+                            }
                         }
                         HStack(spacing: 8) {
                             Button("− 2,5 kg") { stepTotal(-2.5) }
@@ -135,8 +141,6 @@ struct ContentView: View {
                                     .frame(width: 130)
                             }
                         }
-                        Divider()
-                        Toggle("Hantelklemmen berücksichtigen (2 × 2,5 kg)", isOn: $collars)
                     }
                     .padding(4)
                 }
@@ -168,10 +172,22 @@ struct ContentView: View {
                             .foregroundColor(.secondary)
 
                         BarView(plateWeights: res.perSide.flatMap { Array(repeating: $0.w, count: $0.count) },
-                                totalLabel: formatKg(res.achievedTotal))
+                                totalLabel: formatKg(res.achievedTotal),
+                                collarWeight: collar)
                             .frame(maxWidth: .infinity)
 
                         HStack(spacing: 10) {
+                            if collar > 0 {
+                                HStack(spacing: 6) {
+                                    RoundedRectangle(cornerRadius: 3)
+                                        .fill(Color(white: 0.3))
+                                        .frame(width: 12, height: 16)
+                                    Text("Klemmen: 2 × \(formatKg(collar)) kg")
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Capsule().fill(Color.secondary.opacity(0.15)))
+                            }
                             ForEach(res.perSide) { s in
                                 HStack(spacing: 6) {
                                     Circle()
@@ -209,6 +225,7 @@ struct ContentView: View {
 struct BarView: View {
     let plateWeights: [Double]
     let totalLabel: String
+    let collarWeight: Double
 
     private func specColor(_ w: Double) -> String {
         plates.first { $0.w == w }?.colorHex ?? "#888888"
@@ -217,6 +234,9 @@ struct BarView: View {
     var body: some View {
         let ordered = plateWeights.sorted { $0 > $1 }
         HStack(alignment: .center, spacing: 3) {
+            if collarWeight > 0 {
+                CollarView(weightLabel: formatKg(collarWeight))
+            }
             ForEach(Array(ordered.reversed().enumerated()), id: \.offset) { _, w in
                 PlateView(w: w, colorHex: specColor(w))
             }
@@ -229,6 +249,28 @@ struct BarView: View {
             ForEach(Array(ordered.enumerated()), id: \.offset) { _, w in
                 PlateView(w: w, colorHex: specColor(w))
             }
+            if collarWeight > 0 {
+                CollarView(weightLabel: formatKg(collarWeight))
+            }
+        }
+    }
+}
+
+struct CollarView: View {
+    let weightLabel: String
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(weightLabel)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundColor(.secondary)
+            RoundedRectangle(cornerRadius: 3)
+                .fill(Color(white: 0.28))
+                .frame(width: 16, height: 40)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3)
+                        .stroke(Color(white: 0.45), lineWidth: 1)
+                )
         }
     }
 }
