@@ -191,7 +191,7 @@ struct ContentView: View {
                                     RoundedRectangle(cornerRadius: 3)
                                         .fill(Color(white: 0.3))
                                         .frame(width: 12, height: 16)
-                                    Text("Klemmen: 2 × \(formatKg(collar)) kg")
+                                    Text("Klemme: 1 × \(formatKg(collar)) kg pro Seite")
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
