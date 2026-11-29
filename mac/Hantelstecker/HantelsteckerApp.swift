@@ -173,7 +173,8 @@ struct ContentView: View {
 
                         BarView(plateWeights: res.perSide.flatMap { Array(repeating: $0.w, count: $0.count) },
                                 totalLabel: formatKg(res.achievedTotal),
-                                collarWeight: collar)
+                                collarWeight: collar,
+                                perSideLabel: res.perSide.isEmpty ? "" : "\(formatKg(res.achievedPerSide)) kg")
                             .frame(maxWidth: .infinity)
 
                         HStack(spacing: 10) {
@@ -226,32 +227,40 @@ struct BarView: View {
     let plateWeights: [Double]
     let totalLabel: String
     let collarWeight: Double
+    let perSideLabel: String
 
     private func specColor(_ w: Double) -> String {
         plates.first { $0.w == w }?.colorHex ?? "#888888"
     }
 
+    private func sideGroup(_ weights: [Double]) -> some View {
+        VStack(spacing: 4) {
+            Text(perSideLabel)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.primary.opacity(0.85))
+            HStack(alignment: .center, spacing: 3) {
+                if collarWeight > 0 {
+                    CollarView(weightLabel: formatKg(collarWeight))
+                }
+                ForEach(Array(weights.enumerated()), id: \.offset) { _, w in
+                    PlateView(w: w, colorHex: specColor(w))
+                }
+            }
+        }
+    }
+
     var body: some View {
         let ordered = plateWeights.sorted { $0 > $1 }
         HStack(alignment: .center, spacing: 3) {
-            if collarWeight > 0 {
-                CollarView(weightLabel: formatKg(collarWeight))
-            }
-            ForEach(Array(ordered.reversed().enumerated()), id: \.offset) { _, w in
-                PlateView(w: w, colorHex: specColor(w))
-            }
+            sideGroup(Array(ordered.reversed()))
             RoundedRectangle(cornerRadius: 6)
-                .fill(Color(white: 0.55))
+                .fill(LinearGradient(colors: [Color(white: 0.72), Color(white: 0.5), Color(white: 0.62)],
+                                     startPoint: .top, endPoint: .bottom))
                 .frame(width: 200, height: 22)
                 .overlay(Text("\(totalLabel) kg")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundColor(.white))
-            ForEach(Array(ordered.enumerated()), id: \.offset) { _, w in
-                PlateView(w: w, colorHex: specColor(w))
-            }
-            if collarWeight > 0 {
-                CollarView(weightLabel: formatKg(collarWeight))
-            }
+            sideGroup(Array(ordered))
         }
     }
 }
@@ -260,18 +269,21 @@ struct CollarView: View {
     let weightLabel: String
 
     var body: some View {
-        VStack(spacing: 2) {
-            Text(weightLabel)
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundColor(.secondary)
-            RoundedRectangle(cornerRadius: 3)
-                .fill(Color(white: 0.28))
-                .frame(width: 16, height: 40)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 3)
-                        .stroke(Color(white: 0.45), lineWidth: 1)
-                )
-        }
+        RoundedRectangle(cornerRadius: 3)
+            .fill(LinearGradient(colors: [Color(white: 0.38), Color(white: 0.24)],
+                                 startPoint: .top, endPoint: .bottom))
+            .frame(width: 16, height: 44)
+            .overlay(
+                Text(weightLabel)
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.white)
+                    .rotationEffect(.degrees(-90))
+                    .fixedSize()
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 3)
+                    .stroke(Color(white: 0.5), lineWidth: 1)
+            )
     }
 }
 
@@ -279,22 +291,25 @@ struct PlateView: View {
     let w: Double
     let colorHex: String
 
+    private var pw: CGFloat { CGFloat(min(64, max(14, 16 + w * 1.9))) }
+    private var ph: CGFloat { CGFloat(64 + (Double(pw) - 14) * 1.15) }
+
     var body: some View {
-        let pw = CGFloat(min(64, max(14, 16 + w * 1.9)))
-        let ph = 60.0 + (Double(pw) - 14) * 1.1
         let spec = plates.first { $0.w == w }
-        return VStack(spacing: 2) {
-            Text(formatKg(w))
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundColor(spec.map { Color(hex: $0.labelColorHex) } ?? .primary)
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color(hex: colorHex))
-                .frame(width: pw, height: ph)
-                .overlay(
-                    Circle()
-                        .fill(Color.black.opacity(0.55))
-                        .frame(width: 8, height: 8)
-                )
-        }
+        return RoundedRectangle(cornerRadius: 5)
+            .fill(LinearGradient(colors: [Color(hex: colorHex).opacity(0.92), Color(hex: colorHex)],
+                                 startPoint: .top, endPoint: .bottom))
+            .frame(width: pw, height: ph)
+            .overlay(
+                Text(formatKg(w))
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(spec.map { Color(hex: $0.labelColorHex) } ?? .primary)
+                    .rotationEffect(.degrees(-90))
+                    .fixedSize()
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 5)
+                    .stroke(Color.black.opacity(0.3), lineWidth: 1)
+            )
     }
 }

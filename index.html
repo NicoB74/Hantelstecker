@@ -209,23 +209,39 @@
     const area = $('barArea');
     area.innerHTML = '';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    const barH = 22, midY = 90;
+    const barH = 22, midY = 100;
     const side = res.perSide.flatMap((s) => Array(s.count).fill(s.w));
-    const innerGap = 14, plateGap = 3, collarW = 18, collarGap = 5, barHalf = 130;
+    const innerGap = 14, plateGap = 3, collarW = 20, collarGap = 5, barHalf = 130;
     const platesWidth = side.length
       ? side.reduce((a, w) => a + plateWidth(w) + plateGap, -plateGap)
       : 0;
     const sideWidth = innerGap + platesWidth + (collar > 0 ? collarGap + collarW : 0);
     const width = 2 * (barHalf + sideWidth + 50);
-    svg.setAttribute('viewBox', `0 0 ${width} 180`);
-    svg.setAttribute('width', Math.min(width, 840));
-    svg.setAttribute('height', '180');
+    svg.setAttribute('viewBox', `0 0 ${width} 200`);
+    svg.setAttribute('width', Math.min(width, 860));
+    svg.setAttribute('height', '200');
 
-    const rect = (x, y, w, h, fill, rx = 3) => {
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    defs.innerHTML =
+      '<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#cdd6df"/><stop offset="0.45" stop-color="#98a4b0"/><stop offset="1" stop-color="#5c6773"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>' +
+      '<stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>' +
+      '<stop offset="1" stop-color="#000000" stop-opacity="0.18"/>' +
+      '</linearGradient>';
+    svg.appendChild(defs);
+
+    const rect = (x, y, w, h, fill, rx = 3, stroke = '') => {
       const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
       r.setAttribute('x', x); r.setAttribute('y', y);
       r.setAttribute('width', w); r.setAttribute('height', h);
       r.setAttribute('fill', fill); r.setAttribute('rx', rx);
+      if (stroke) {
+        r.setAttribute('stroke', stroke);
+        r.setAttribute('stroke-width', '1');
+      }
       svg.appendChild(r);
       return r;
     };
@@ -237,18 +253,22 @@
       t.setAttribute('font-family', 'inherit');
       t.textContent = str;
       svg.appendChild(t);
+      return t;
     };
 
-    rect(30, midY - barH / 2, width - 60, barH, '#8d99a6', 6);
-    text(width / 2, midY + 5, `${formatKg(res.achievedTotal)} kg`, 18, '#e8edf2', 'middle', '700');
+    rect(30, midY - barH / 2, width - 60, barH, 'url(#steel)', 6);
+    rect(30, midY - 12, 10, 24, '#4a5560', 4);
+    rect(width - 40, midY - 12, 10, 24, '#4a5560', 4);
+    text(width / 2, midY + 6, `${formatKg(res.achievedTotal)} kg`, 19, '#ffffff', 'middle', '800');
 
     const drawCollar = (x) => {
-      const c = rect(x, midY - 17, collarW, 34, '#3d4652', 3);
-      rect(x + 3, midY - 10, collarW - 6, 20, '#67727e', 2);
+      const c = rect(x, midY - 19, collarW, 38, '#39424e', 4, '#00000088');
+      rect(x + 3, midY - 12, collarW - 6, 24, '#5f6b78', 2);
+      rect(x + collarW - 6, midY - 27, 4, 54, '#39424e', 2);
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
       t.textContent = `Hantelklemme: ${formatKg(collar)} kg`;
       c.appendChild(t);
-      text(x + collarW / 2, midY - 24, formatKg(collar), 9, '#9aa7b4');
+      text(x + collarW / 2, midY - 32, `Klemme ${formatKg(collar)}`, 10, '#cbd5e0', 'middle', '700');
     };
 
     const xStartL = width / 2 - barHalf - innerGap;
@@ -257,18 +277,29 @@
     [...side].sort((a, b) => b - a).forEach((w) => {
       const p = PLATES.find((x) => x.w === w);
       const pw = plateWidth(w);
-      const ph = 60 + (pw - 14) * 1.1;
-      rect(xStartL - offset - pw, midY - ph / 2, pw, ph, p.color, 4);
-      rect(xStartR + offset, midY - ph / 2, pw, ph, p.color, 4);
-      if (pw >= 22) {
-        text(xStartL - offset - pw / 2, midY - ph / 2 - 5, formatKg(w), 10, p.text);
-        text(xStartR + offset + pw / 2, midY - ph / 2 - 5, formatKg(w), 10, p.text);
-      }
+      const ph = 64 + (pw - 14) * 1.15;
+      const drawOne = (px) => {
+        const body = rect(px, midY - ph / 2, pw, ph, p.color, 5, '#00000066');
+        rect(px + 1, midY - ph / 2 + 1, pw - 2, ph - 2, 'url(#shine)', 4);
+        const t = text(px + pw / 2, midY, formatKg(w), 11, p.text, 'middle', '700');
+        t.setAttribute('transform', `rotate(-90 ${px + pw / 2} ${midY})`);
+        t.setAttribute('dominant-baseline', 'central');
+        const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        tip.textContent = `${formatKg(w)} kg`;
+        body.appendChild(tip);
+      };
+      drawOne(xStartL - offset - pw);
+      drawOne(xStartR + offset);
       offset += pw + plateGap;
     });
     if (collar > 0) {
       drawCollar(xStartL - platesWidth - collarGap - collarW);
       drawCollar(xStartR + platesWidth + collarGap);
+    }
+    if (side.length || collar > 0) {
+      const sideTotal = `${formatKg(res.achievedPerSide)} kg`;
+      text(xStartL - innerGap - platesWidth / 2, 26, sideTotal, 12, '#e8edf2', 'middle', '700');
+      text(xStartR + innerGap + platesWidth / 2, 26, sideTotal, 12, '#e8edf2', 'middle', '700');
     }
     area.appendChild(svg);
   }
