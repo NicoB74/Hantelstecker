@@ -1,0 +1,22 @@
+# 🏋️ Hantelstecker
+
+Berechnung und Darstellung der Scheibenaufteilung für das olympische Gewichtheben (IWF-Farbcode).
+
+## Nutzung
+
+`index.html` im Browser öffnen – kein Server, keine Installation nötig.
+
+- **Zielgewicht** eingeben → die App berechnet die Hantelscheiben pro Seite
+- **Hantelstange** wählbar: Herren (20 kg), Damen (15 kg), Jugend (10 kg), Technikstange (5 kg) oder eigenes Gewicht
+- **Hantelklemmen** (2 × 2,5 kg) optional berücksichtigen
+- **Scheibeninventar** pro Seite frei einstellbar (wird im Browser gespeichert), damit nur Scheiben vorgeschlagen werden, die auch vorhanden sind
+- Visuelle Darstellung der beladenen Hantel in IWF-Farben (25 rot, 20 blau, 15 gelb, 10 grün, 5 weiß, 2,5 rot, 1,25 blau, 0,5 gelb)
+- Bei nicht exakt erreichbaren Gewichten wird das nächstbeste erreichbare Gewicht vorgeschlagen
+
+## Tests
+
+Die Berechnungslogik liegt in `calc.js` und lässt sich mit Node prüfen:
+
+```bash
+node -e "const {calculatePlates, DEFAULT_INVENTORY} = require('./calc.js'); console.log(calculatePlates(100, 20, 0, DEFAULT_INVENTORY()));"
+```
