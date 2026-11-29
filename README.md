@@ -20,3 +20,17 @@ Die Berechnungslogik liegt in `calc.js` und lässt sich mit Node prüfen:
 ```bash
 node -e "const {calculatePlates, DEFAULT_INVENTORY} = require('./calc.js'); console.log(calculatePlates(100, 20, 0, DEFAULT_INVENTORY()));"
 ```
+
+## macOS-App (SwiftUI)
+
+Unter `mac/Hantelstecker/` liegt eine native SwiftUI-App mit derselben Funktionalität.
+
+**Bauen (einmalig Xcode Command Line Tools installieren):**
+
+```bash
+xcode-select --install
+swiftc mac/Hantelstecker/Calc.swift mac/Hantelstecker/HantelsteckerApp.swift -o Hantelstecker
+./Hantelstecker
+```
+
+Alternativ in Xcode: neues macOS-App-Projekt (Interface: SwiftUI) anlegen und beide Swift-Dateien ins Projekt ziehen – `HantelsteckerApp.swift` enthält den `@main`-Einstieg. Die Berechnungslogik in `Calc.swift` ist ein 1:1-Port der getesteten JavaScript-Logik in `calc.js`.

@@ -243,7 +243,7 @@
     const drawSide = (plates, dir) => {
       const startX = dir === 'left' ? sleeveL + sideWidth - 20 : sleeveR - sideWidth + 20;
       let offset = innerGap;
-      [...plates].sort((a, b) => a.w - b.w).forEach((w) => {
+      [...plates].sort((a, b) => b.w - a.w).forEach((w) => {
         const p = PLATES.find((x) => x.w === w);
         const pw = plateWidth(w);
         const x = dir === 'left' ? startX - offset - pw : startX + offset;
