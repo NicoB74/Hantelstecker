@@ -18,6 +18,7 @@ struct HantelsteckerApp: App {
     var body: some Scene {
         WindowGroup("Hantelstecker") {
             ContentView()
+                .tint(Color(hex: "#2489bf"))
                 .frame(minWidth: 760, minHeight: 620)
         }
     }
@@ -88,6 +89,16 @@ struct ContentView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                VStack(spacing: 2) {
+                    Text("SG Duisburg-Süd 98/20 e.V. · Abteilung Kraftsport")
+                        .font(.headline)
+                    Text("Hantelstecker – Scheibenrechner für das olympische Gewichtheben")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 4)
+
                 GroupBox(label: Text("Ziel")) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 16) {

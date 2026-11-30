@@ -6,14 +6,16 @@
 <title>Hantelstecker – Scheibenrechner fürs olympische Gewichtheben</title>
 <style>
   :root {
-    --bg: #101418;
-    --card: #1a2027;
-    --border: #2a3340;
-    --text: #e8edf2;
-    --muted: #9aa7b4;
-    --accent: #fbc02d;
-    --ok: #43a047;
-    --err: #e53935;
+    --bg: #eaf3f8;
+    --card: #ffffff;
+    --border: #d5e3ed;
+    --text: #16324a;
+    --muted: #557286;
+    --primary: #2489bf;
+    --primary-dark: #1c6e99;
+    --accent: #f5c400;
+    --ok: #2e7d32;
+    --err: #c62828;
   }
   * { box-sizing: border-box; }
   body {
@@ -23,79 +25,114 @@
     color: var(--text);
     min-height: 100vh;
   }
-  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 1.6rem; margin: 0 0 4px; }
-  h1 span { color: var(--accent); }
-  .subtitle { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
+  .site-header {
+    background: linear-gradient(120deg, #35a3d6 0%, #1f7fb0 100%);
+    color: #ffffff;
+    padding: 18px 16px;
+  }
+  .site-header .inner {
+    max-width: 880px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-badge {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: var(--accent); color: #16324a;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.3rem; box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  }
+  .site-header h1 { font-size: 1.45rem; margin: 0; }
+  .club { margin: 2px 0 0; font-size: 0.92rem; opacity: .92; }
+  .club-link {
+    color: #fff; text-decoration: none; font-size: .9rem;
+    border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 8px 16px;
+  }
+  .club-link:hover { background: rgba(255,255,255,.14); }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 32px; }
+  .subtitle { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 20px;
     margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(22, 70, 105, 0.06);
   }
   .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
   .field { display: flex; flex-direction: column; gap: 6px; }
   label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
   input[type=number], select {
-    background: #10151b;
-    border: 1px solid var(--border);
+    background: #ffffff;
+    border: 1px solid #c3d8e5;
     color: var(--text);
     border-radius: 8px;
     padding: 10px 12px;
     font-size: 1.05rem;
     min-width: 130px;
   }
-  input[type=number]:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  input[type=number]:focus, select:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
   .big { font-size: 1.6rem; font-weight: 700; min-width: 170px; }
   .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .quick button, .step {
-    background: #232c37;
-    border: 1px solid var(--border);
-    color: var(--text);
+    background: #ffffff;
+    border: 1px solid #b7d5e6;
+    color: var(--primary-dark);
     border-radius: 8px;
     padding: 8px 14px;
     font-size: 0.95rem;
     cursor: pointer;
   }
-  .quick button:hover, .step:hover { background: #2e3948; }
+  .quick button:hover, .step:hover { background: #e8f4fb; border-color: var(--primary); }
   .inv-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
   .inv-item {
     display: flex; flex-direction: column; align-items: center; gap: 6px;
-    background: #10151b; border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-width: 76px;
+    background: #f2f8fc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-width: 76px;
   }
-  .plate-chip { width: 30px; height: 42px; border-radius: 6px; border: 2px solid #00000055; position: relative; }
+  .plate-chip { width: 30px; height: 42px; border-radius: 6px; border: 2px solid rgba(0,0,0,.25); position: relative; }
   .plate-chip::after {
     content: ""; position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-    width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 1px solid #00000055;
+    width: 10px; height: 10px; border-radius: 50%; background: #ffffff; border: 1px solid rgba(0,0,0,.25);
   }
   .inv-item input { width: 100%; text-align: center; padding: 4px 6px; font-size: 0.95rem; }
   .toggle { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 0.95rem; }
-  .toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--primary); }
   #result { text-align: center; }
-  .verdict { font-size: 1.05rem; margin: 0 0 6px; }
+  .verdict { font-size: 1.05rem; margin: 0 0 6px; font-weight: 600; }
   .verdict.ok { color: var(--ok); }
   .verdict.err { color: var(--err); }
-  .total { font-size: 2.4rem; font-weight: 800; margin: 4px 0 2px; }
+  .total { font-size: 2.4rem; font-weight: 800; margin: 4px 0 2px; color: var(--primary-dark); }
   .total small { font-size: 1.1rem; color: var(--muted); font-weight: 500; }
   .per-side { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
   #barArea { overflow-x: auto; padding: 10px 0 4px; }
   #plateList { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
   .plate-tag {
     display: inline-flex; align-items: center; gap: 8px;
-    background: #10151b; border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px 6px 8px;
+    background: #f2f8fc; border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px 6px 8px;
     font-weight: 600;
   }
-  .plate-tag .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #00000055; }
+  .plate-tag .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); }
   .messages { margin-top: 14px; }
   .messages div { color: var(--err); font-size: 0.95rem; margin-top: 6px; }
   details summary { cursor: pointer; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 8px 16px 32px; }
+  footer a { color: var(--primary-dark); }
 </style>
 </head>
 <body>
+<header class="site-header">
+  <div class="inner">
+    <div class="brand">
+      <div class="logo-badge">SG</div>
+      <div>
+        <h1>Hantelstecker</h1>
+        <p class="club">SG Duisburg-Süd 98/20 e.V. · Abteilung Kraftsport</p>
+      </div>
+    </div>
+    <a class="club-link" href="https://www.sg-duisburg-sued.de/kraftsport/" target="_blank" rel="noopener">Vereinsseite ↗</a>
+  </div>
+</header>
 <main>
-  <h1>🏋️ <span>Hantelstecker</span> – Scheibenrechner</h1>
-  <p class="subtitle">Berechnung und Darstellung der Scheibenaufteilung für das olympische Gewichtheben (IWF-Farbcode).</p>
+  <p class="subtitle">Scheibenrechner für das olympische Gewichtheben – Berechnung und Darstellung nach IWF-Farbcode.</p>
 
   <section class="card">
     <div class="row">
@@ -147,6 +184,10 @@
     <div class="messages" id="messages"></div>
   </section>
 </main>
+
+<footer>
+  SG Duisburg-Süd 98/20 e.V. · <a href="https://www.sg-duisburg-sued.de/kraftsport/">Abteilung Kraftsport</a> · Vereinsfarben Himmelblau-Gelb
+</footer>
 
 <script src="calc.js"></script>
 <script>
@@ -268,7 +309,7 @@
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
       t.textContent = `Hantelklemme: ${formatKg(collar)} kg`;
       c.appendChild(t);
-      text(x + collarW / 2, midY - 32, `Klemme ${formatKg(collar)}`, 10, '#cbd5e0', 'middle', '700');
+      text(x + collarW / 2, midY - 32, `Klemme ${formatKg(collar)}`, 10, '#3f5566', 'middle', '700');
     };
 
     const xStartL = width / 2 - barHalf - innerGap;
@@ -298,8 +339,8 @@
     }
     if (side.length || collar > 0) {
       const sideTotal = `${formatKg(round2(res.achievedPerSide + collar))} kg`;
-      text(xStartL - innerGap - platesWidth / 2, 26, sideTotal, 12, '#e8edf2', 'middle', '700');
-      text(xStartR + innerGap + platesWidth / 2, 26, sideTotal, 12, '#e8edf2', 'middle', '700');
+      text(xStartL - innerGap - platesWidth / 2, 26, sideTotal, 12, '#16324a', 'middle', '700');
+      text(xStartR + innerGap + platesWidth / 2, 26, sideTotal, 12, '#16324a', 'middle', '700');
     }
     area.appendChild(svg);
   }
