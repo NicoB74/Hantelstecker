@@ -29,8 +29,11 @@ Unter `mac/Hantelstecker/` liegt eine native SwiftUI-App mit derselben Funktiona
 
 ```bash
 xcode-select --install
-swiftc mac/Hantelstecker/Calc.swift mac/Hantelstecker/HantelsteckerApp.swift -o Hantelstecker
-./Hantelstecker
+cd mac
+bash baue-app.sh
+open Hantelstecker.app
 ```
+
+Das Skript `baue-app.sh` baut eine klickbare App (`Hantelstecker.app`), die sich per Doppelklick starten lässt und z. B. in den Ordner „Programme“ gezogen werden kann.
 
 Alternativ in Xcode: neues macOS-App-Projekt (Interface: SwiftUI) anlegen und beide Swift-Dateien ins Projekt ziehen – `HantelsteckerApp.swift` enthält den `@main`-Einstieg. Die Berechnungslogik in `Calc.swift` ist ein 1:1-Port der getesteten JavaScript-Logik in `calc.js`.
