@@ -241,17 +241,20 @@ struct BarView: View {
         plates.first { $0.w == w }?.colorHex ?? "#888888"
     }
 
-    private func sideGroup(_ weights: [Double]) -> some View {
+    private func sideGroup(_ weights: [Double], collarFirst: Bool) -> some View {
         VStack(spacing: 4) {
             Text(perSideLabel)
                 .font(.system(size: 11, weight: .bold))
                 .foregroundColor(.primary.opacity(0.85))
             HStack(alignment: .center, spacing: 3) {
-                if collarWeight > 0 {
+                if collarWeight > 0 && collarFirst {
                     CollarView(weightLabel: formatKg(collarWeight))
                 }
                 ForEach(Array(weights.enumerated()), id: \.offset) { _, w in
                     PlateView(w: w, colorHex: specColor(w))
+                }
+                if collarWeight > 0 && !collarFirst {
+                    CollarView(weightLabel: formatKg(collarWeight))
                 }
             }
         }
@@ -260,7 +263,7 @@ struct BarView: View {
     var body: some View {
         let ordered = plateWeights.sorted { $0 > $1 }
         HStack(alignment: .center, spacing: 3) {
-            sideGroup(Array(ordered.reversed()))
+            sideGroup(Array(ordered.reversed()), collarFirst: true)
             RoundedRectangle(cornerRadius: 6)
                 .fill(LinearGradient(colors: [Color(white: 0.72), Color(white: 0.5), Color(white: 0.62)],
                                      startPoint: .top, endPoint: .bottom))
@@ -268,7 +271,7 @@ struct BarView: View {
                 .overlay(Text("\(totalLabel) kg")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundColor(.white))
-            sideGroup(Array(ordered))
+            sideGroup(Array(ordered), collarFirst: false)
         }
     }
 }
